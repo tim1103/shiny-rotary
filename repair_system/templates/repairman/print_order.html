@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}维修病历 - 电教设备报修管理系统{% endblock %}
+
+{% block extra_css %}
+<style>
+@media print {
+    body { background: white; }
+    .no-print { display: none !important; }
+    .card { box-shadow: none; border: none; }
+}
+.print-header {
+    text-align: center;
+    border-bottom: 2px solid #333;
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+}
+.print-header h1 {
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+.print-info {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+.print-section {
+    margin-bottom: 1.5rem;
+}
+.print-section h3 {
+    background: #f0f0f0;
+    padding: 0.5rem;
+    border-left: 4px solid var(--primary-color);
+    margin-bottom: 0.75rem;
+}
+.signature-area {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin-top: 3rem;
+    text-align: center;
+}
+.signature-line {
+    border-top: 1px solid #333;
+    padding-top: 0.5rem;
+    margin-top: 3rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card no-print" style="margin-bottom: 1rem;">
+    <div class="d-flex gap-2">
+        <button onclick="window.print()" class="btn btn-primary">🖨️ 打印病历</button>
+        <a href="{{ url_for('repairman_dashboard') }}" class="btn btn-outline">← 返回列表</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="print-header">
+        <h1>📋 电教设备维修病历</h1>
+        <p class="text-muted">报修单号：{{ order.order_no }}</p>
+    </div>
+
+    <div class="print-info">
+        <div>
+            <p><strong>设备名称：</strong>{{ order.equipment_name }}</p>
+            <p><strong>故障位置：</strong>{{ order.location }}</p>
+            <p><strong>故障类型：</strong>{{ order.fault_type or '未分类' }}</p>
+        </div>
+        <div>
+            <p><strong>报修人：</strong>{{ order.reporter_name }}</p>
+            <p><strong>联系电话：</strong>{{ order.contact_phone or '-' }}</p>
+            <p><strong>报修时间：</strong>{{ order.report_time.strftime('%Y-%m-%d %H:%M') if order.report_time else '-' }}</p>
+        </div>
+    </div>
+
+    <div class="print-section">
+        <h3>故障描述</h3>
+        <p style="white-space: pre-wrap;">{{ order.fault_description }}</p>
+    </div>
+
+    {% if order.repairman_name %}
+    <div class="print-section">
+        <h3>维修信息</h3>
+        <p><strong>维修人员：</strong>{{ order.repairman_name }}</p>
+        {% if order.accept_time %}
+        <p><strong>接单时间：</strong>{{ order.accept_time.strftime('%Y-%m-%d %H:%M') }}</p>
+        {% endif %}
+        {% if order.complete_time %}
+        <p><strong>完成时间：</strong>{{ order.complete_time.strftime('%Y-%m-%d %H:%M') }}</p>
+        {% endif %}
+        <p><strong>维修状态：</strong>
+            {{ '已完成' if order.status == 'completed' else '无法修复' if order.status == 'unfixable' else order.status }}
+        </p>
+    </div>
+    {% endif %}
+
+    {% if order.repair_result %}
+    <div class="print-section">
+        <h3>维修处理</h3>
+        <p style="white-space: pre-wrap;">{{ order.repair_result }}</p>
+    </div>
+    {% endif %}
+
+    {% if order.repair_notes %}
+    <div class="print-section">
+        <h3>维修备注</h3>
+        <p>{{ order.repair_notes }}</p>
+    </div>
+    {% endif %}
+
+    {% if order.parts_used %}
+    <div class="print-section">
+        <h3>使用配件</h3>
+        <p>{{ order.parts_used }}</p>
+    </div>
+    {% endif %}
+
+    {% if order.cost %}
+    <div class="print-section">
+        <h3>维修费用</h3>
+        <p>¥{{ "%.2f"|format(order.cost) }}</p>
+    </div>
+    {% endif %}
+
+    {% if order.evaluation %}
+    <div class="print-section">
+        <h3>用户评价</h3>
+        <p>
+            <strong>评分：</strong>
+            {% for i in range(5) %}
+                <span style="color: {% if i < order.evaluation.rating %}#ffc107{% else %}#e0e0e0{% endif %};">★</span>
+            {% endfor %}
+        </p>
+        {% if order.evaluation.comment %}
+        <p><strong>评价内容：</strong>{{ order.evaluation.comment }}</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="signature-area">
+        <div>
+            <div class="signature-line">报修人签字</div>
+        </div>
+        <div>
+            <div class="signature-line">维修人员签字</div>
+        </div>
+        <div>
+            <div class="signature-line">管理员确认</div>
+        </div>
+    </div>
+
+    <div style="margin-top: 2rem; text-align: center; font-size: 0.85rem; color: #999;">
+        <p>打印时间：{{ now.strftime('%Y-%m-%d %H:%M:%S') if now else '-' }}</p>
+        <p>本单据由电教设备报修管理系统自动生成</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// 自动设置当前时间
+document.addEventListener('DOMContentLoaded', function() {
+    const now = new Date();
+    const timeStr = now.toLocaleString('zh-CN');
+    // 可以在这里更新时间显示
+});
+</script>
+{% endblock %}

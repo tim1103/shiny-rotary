@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}维修工作台 - 电教设备报修管理系统{% endblock %}
+
+{% block content %}
+<div class="card-header">
+    <h2 class="card-title">🔧 维修工作台</h2>
+</div>
+
+<!-- 统计卡片 -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.total }}</div>
+        <div class="stat-label">总工单数</div>
+    </div>
+    <div class="stat-card warning">
+        <div class="stat-number">{{ stats.pending }}</div>
+        <div class="stat-label">待接单</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.processing }}</div>
+        <div class="stat-label">维修中</div>
+    </div>
+    <div class="stat-card success">
+        <div class="stat-number">{{ stats.completed }}</div>
+        <div class="stat-label">已完成</div>
+    </div>
+</div>
+
+<!-- 我的工单列表 -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">我的维修工单</h3>
+    </div>
+    
+    {% if orders %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>报修单号</th>
+                    <th>设备名称</th>
+                    <th>故障位置</th>
+                    <th>故障描述</th>
+                    <th>状态</th>
+                    <th>优先级</th>
+                    <th>报修时间</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td><strong>{{ order.order_no }}</strong></td>
+                    <td>{{ order.equipment_name }}</td>
+                    <td>{{ order.location }}</td>
+                    <td>{{ order.fault_description[:30] }}...</td>
+                    <td>
+                        <span class="badge badge-{{ order.status }}">
+                            {{ '待处理' if order.status == 'pending' else '维修中' if order.status == 'processing' else '已完成' if order.status == 'completed' else '无法修复' }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge badge-{{ order.priority }}">
+                            {{ '低' if order.priority == 'low' else '普通' if order.priority == 'normal' else '高' if order.priority == 'high' else '紧急' }}
+                        </span>
+                    </td>
+                    <td>{{ order.report_time.strftime('%Y-%m-%d %H:%M') if order.report_time else '-' }}</td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{{ url_for('repairman_view_order', order_id=order.id) }}" class="btn btn-sm btn-primary">查看</a>
+                            
+                            {% if order.status == 'pending' %}
+                            <form method="POST" action="{{ url_for('accept_order', order_id=order.id) }}" style="display: inline;">
+                                <button type="submit" class="btn btn-sm btn-success">接单</button>
+                            </form>
+                            {% endif %}
+                            
+                            {% if order.status == 'processing' %}
+                            <a href="{{ url_for('complete_order', order_id=order.id) }}" class="btn btn-sm btn-warning">完成</a>
+                            {% endif %}
+                            
+                            {% if order.status in ['completed', 'unfixable'] %}
+                            <a href="{{ url_for('print_order', order_id=order.id) }}" class="btn btn-sm btn-outline" target="_blank" style="border-color: var(--border-color); color: var(--text-primary);">打印</a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center" style="padding: 3rem;">
+        <p class="text-muted" style="font-size: 1.2rem;">暂无分配给您的工单</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

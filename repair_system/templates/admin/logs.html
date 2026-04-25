@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}操作日志 - 电教设备报修管理系统{% endblock %}
+
+{% block content %}
+<div class="card-header">
+    <h2 class="card-title">📝 操作日志</h2>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline">← 返回后台</a>
+</div>
+
+<div class="card">
+    {% if logs %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>时间</th>
+                    <th>操作人</th>
+                    <th>操作动作</th>
+                    <th>目标类型</th>
+                    <th>目标 ID</th>
+                    <th>详情</th>
+                    <th>IP 地址</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') if log.created_at else '-' }}</td>
+                    <td>{{ log.operator_name or '系统' }}</td>
+                    <td><span class="badge badge-processing">{{ log.action }}</span></td>
+                    <td>{{ log.target_type or '-' }}</td>
+                    <td>{{ log.target_id or '-' }}</td>
+                    <td>{{ log.details or '-' }}</td>
+                    <td><code>{{ log.ip_address or '-' }}</code></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center" style="padding: 3rem;">
+        <p class="text-muted" style="font-size: 1.2rem;">暂无操作日志</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

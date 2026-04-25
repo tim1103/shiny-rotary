@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}完成维修 - 电教设备报修管理系统{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">🔧 完成维修</h2>
+        <a href="{{ url_for('repairman_dashboard') }}" class="btn btn-outline">← 返回列表</a>
+    </div>
+
+    <form method="POST" data-validate>
+        <!-- 报修单信息 -->
+        <div style="background: #f8f9fa; padding: 1rem; border-radius: 4px; margin-bottom: 1.5rem;">
+            <p><strong>报修单号：</strong>{{ order.order_no }}</p>
+            <p><strong>设备名称：</strong>{{ order.equipment_name }}</p>
+            <p><strong>故障位置：</strong>{{ order.location }}</p>
+            <p><strong>故障描述：</strong>{{ order.fault_description[:100] }}...</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+            <div>
+                <div class="form-group">
+                    <label class="form-label" for="status">维修结果 *</label>
+                    <select id="status" name="status" class="form-control" required>
+                        <option value="completed">已完成 - 设备恢复正常</option>
+                        <option value="unfixable">无法修复 - 需要更换设备或报废</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="repair_result">维修处理 *</label>
+                    <textarea id="repair_result" name="repair_result" class="form-control" rows="4" 
+                              placeholder="请描述维修过程和结果" required></textarea>
+                </div>
+            </div>
+
+            <div>
+                <div class="form-group">
+                    <label class="form-label" for="repair_notes">维修备注</label>
+                    <textarea id="repair_notes" name="repair_notes" class="form-control" rows="2" 
+                              placeholder="其他需要说明的事项"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="parts_used">使用配件</label>
+                    <input type="text" id="parts_used" name="parts_used" class="form-control" 
+                           placeholder="如：灯泡 x1、电源线 x1">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="cost">维修费用（元）</label>
+                    <input type="number" id="cost" name="cost" class="form-control" 
+                           placeholder="0" step="0.01" min="0" value="0">
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-2">
+            <button type="submit" class="btn btn-primary">确认完成</button>
+            <a href="{{ url_for('repairman_dashboard') }}" class="btn btn-outline" style="border-color: var(--border-color); color: var(--text-primary);">取消</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}报修详情 - 电教设备报修管理系统{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">📋 报修单详情</h2>
+        <a href="{{ url_for('repairman_dashboard') }}" class="btn btn-outline">← 返回列表</a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+        <!-- 左侧：基本信息 -->
+        <div>
+            <h4 style="color: var(--primary-color); margin-bottom: 1rem; border-bottom: 2px solid var(--primary-color); padding-bottom: 0.5rem;">基本信息</h4>
+            
+            <div class="form-group">
+                <label class="form-label text-muted">报修单号</label>
+                <p><strong>{{ order.order_no }}</strong></p>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label text-muted">状态</label>
+                <p>
+                    <span class="badge badge-{{ order.status }}">
+                        {{ '待处理' if order.status == 'pending' else '维修中' if order.status == 'processing' else '已完成' if order.status == 'completed' else '无法修复' }}
+                    </span>
+                </p>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label text-muted">优先级</label>
+                <p>
+                    <span class="badge badge-{{ order.priority }}">
+                        {{ '低' if order.priority == 'low' else '普通' if order.priority == 'normal' else '高' if order.priority == 'high' else '紧急' }}
+                    </span>
+                </p>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label text-muted">设备名称</label>
+                <p>{{ order.equipment_name }}</p>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label text-muted">故障位置</label>
+                <p>{{ order.location }}</p>
+            </div>
+        </div>
+
+        <!-- 右侧：联系信息 -->
+        <div>
+            <h4 style="color: var(--primary-color); margin-bottom: 1rem; border-bottom: 2px solid var(--primary-color); padding-bottom: 0.5rem;">联系信息</h4>
+            
+            <div class="form-group">
+                <label class="form-label text-muted">报修人</label>
+                <p>{{ order.reporter_name }}</p>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label text-muted">联系人</label>
+                <p>{{ order.contact_person }}</p>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label text-muted">联系电话</label>
+                <p><a href="tel:{{ order.contact_phone }}">{{ order.contact_phone or '-' }}</a></p>
+            </div>
+            
+            <h4 style="color: var(--primary-color); margin: 1.5rem 0 1rem; border-bottom: 2px solid var(--primary-color); padding-bottom: 0.5rem;">时间节点</h4>
+            
+            <div class="form-group">
+                <label class="form-label text-muted">报修时间</label>
+                <p>{{ order.report_time.strftime('%Y-%m-%d %H:%M:%S') if order.report_time else '-' }}</p>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label text-muted">接单时间</label>
+                <p>{{ order.accept_time.strftime('%Y-%m-%d %H:%M:%S') if order.accept_time else '-' }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 故障描述 -->
+    <div class="mt-2">
+        <h4 style="color: var(--primary-color); margin-bottom: 1rem; border-bottom: 2px solid var(--primary-color); padding-bottom: 0.5rem;">故障描述</h4>
+        <div style="background: #f8f9fa; padding: 1rem; border-radius: 4px; white-space: pre-wrap;">{{ order.fault_description }}</div>
+    </div>
+
+    <!-- 照片 -->
+    {% if order.photos %}
+    <div class="mt-2">
+        <h4 style="color: var(--primary-color); margin-bottom: 1rem; border-bottom: 2px solid var(--primary-color); padding-bottom: 0.5rem;">现场照片</h4>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            {% for photo in order.photos %}
+            <img src="{{ url_for('static', filename='uploads/' + photo) }}" alt="故障照片" 
+                 style="max-width: 200px; max-height: 200px; border-radius: 4px; border: 1px solid var(--border-color); cursor: pointer;"
+                 onclick="window.open(this.src)">
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 操作按钮 -->
+    <div class="d-flex gap-2 mt-2 no-print">
+        {% if order.status == 'pending' %}
+        <form method="POST" action="{{ url_for('accept_order', order_id=order.id) }}" style="display: inline;">
+            <button type="submit" class="btn btn-success">✅ 接单</button>
+        </form>
+        {% endif %}
+        
+        {% if order.status == 'processing' %}
+        <a href="{{ url_for('complete_order', order_id=order.id) }}" class="btn btn-warning">🔧 完成维修</a>
+        {% endif %}
+        
+        {% if order.status in ['completed', 'unfixable'] %}
+        <a href="{{ url_for('print_order', order_id=order.id) }}" class="btn btn-primary" target="_blank">🖨️ 打印病历</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
