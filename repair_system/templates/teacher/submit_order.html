@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}提交报修 - 电教设备报修管理系统{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">📝 提交设备报修</h2>
+        <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-outline">← 返回列表</a>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" data-validate>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+            <!-- 左侧：基本信息 -->
+            <div>
+                <div class="form-group">
+                    <label class="form-label" for="equipment_name">设备名称 *</label>
+                    <input type="text" id="equipment_name" name="equipment_name" class="form-control" 
+                           placeholder="请输入设备名称（如：投影仪、电脑等）" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="location">故障位置 *</label>
+                    <input type="text" id="location" name="location" class="form-control" 
+                           placeholder="请输入设备所在位置（如：教学楼 A101）" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="fault_type">故障类型</label>
+                    <select id="fault_type" name="fault_type" class="form-control">
+                        <option value="">请选择故障类型</option>
+                        <option value="无法开机">无法开机</option>
+                        <option value="显示异常">显示异常</option>
+                        <option value="声音故障">声音故障</option>
+                        <option value="网络问题">网络问题</option>
+                        <option value="硬件损坏">硬件损坏</option>
+                        <option value="软件故障">软件故障</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="priority">优先级</label>
+                    <select id="priority" name="priority" class="form-control">
+                        <option value="low">低 - 不影响正常使用</option>
+                        <option value="normal" selected>普通 - 影响部分功能</option>
+                        <option value="high">高 - 严重影响使用</option>
+                        <option value="urgent">紧急 - 完全无法使用</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 右侧：联系信息和照片 -->
+            <div>
+                <div class="form-group">
+                    <label class="form-label" for="contact_person">联系人</label>
+                    <input type="text" id="contact_person" name="contact_person" class="form-control" 
+                           placeholder="请输入联系人姓名（默认为本人）" value="{{ session.get('real_name', '') }}">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="contact_phone">联系电话</label>
+                    <input type="tel" id="contact_phone" name="contact_phone" class="form-control" 
+                           placeholder="请输入联系电话" pattern="[0-9]{11}" maxlength="11">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="photos">上传照片</label>
+                    <input type="file" id="photos" name="photos" class="form-control" multiple accept="image/*">
+                    <small class="text-muted">可上传多张故障照片，单张不超过 16MB</small>
+                    <div id="photo-preview" style="display: flex; gap: 0.5rem; margin-top: 0.5rem; flex-wrap: wrap;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group mt-2">
+            <label class="form-label" for="fault_description">故障描述 *</label>
+            <textarea id="fault_description" name="fault_description" class="form-control" rows="5" 
+                      placeholder="请详细描述设备故障情况，包括：&#10;1. 故障发生时间&#10;2. 故障具体表现&#10;3. 是否尝试过处理&#10;4. 其他需要说明的情况" required></textarea>
+        </div>
+
+        <div class="d-flex gap-2" style="margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-primary">提交报修</button>
+            <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-outline" style="border-color: var(--border-color); color: var(--text-primary);">取消</a>
+        </div>
+    </form>
+</div>
+
+<style>
+.preview-image {
+    max-width: 100px;
+    max-height: 100px;
+    border-radius: 4px;
+    border: 1px solid var(--border-color);
+}
+</style>
+{% endblock %}

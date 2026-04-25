@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 电教设备报修管理系统{% endblock %}
+
+{% block content %}
+<div class="home-hero">
+    <h1>📋 电教设备报修管理系统</h1>
+    <p>高效、便捷、专业的设备报修管理平台</p>
+    <a href="{{ url_for('login') }}" class="btn btn-outline" style="background: white; color: var(--primary-color);">立即登录</a>
+</div>
+
+<div class="home-features">
+    <div class="feature-card">
+        <div class="feature-icon">👨‍🏫</div>
+        <h3>教师端</h3>
+        <p>快速提交设备报修申请，实时查看维修进度，对维修服务进行评价</p>
+    </div>
+    
+    <div class="feature-card">
+        <div class="feature-icon">🔧</div>
+        <h3>维修端</h3>
+        <p>接收派单通知，更新维修状态，记录维修结果，打印维修病历</p>
+    </div>
+    
+    <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>管理端</h3>
+        <p>分配维修任务，跟踪维修进度，统计数据报表，管理设备台账</p>
+    </div>
+    
+    <div class="feature-card">
+        <div class="feature-icon">🛡️</div>
+        <h3>安全可靠</h3>
+        <p>操作日志全程留痕，数据加密存储，权限分级管理</p>
+    </div>
+</div>
+
+<div class="card mt-2">
+    <div class="card-header">
+        <h2 class="card-title">系统特点</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+        <div>
+            <h4 style="color: var(--primary-color); margin-bottom: 0.5rem;">✅ 简洁易用</h4>
+            <p class="text-muted">界面清晰直观，操作流程简单，无需培训即可上手使用</p>
+        </div>
+        <div>
+            <h4 style="color: var(--primary-color); margin-bottom: 0.5rem;">✅ 多端适配</h4>
+            <p class="text-muted">支持电脑、手机等多种设备访问，随时随地处理报修</p>
+        </div>
+        <div>
+            <h4 style="color: var(--primary-color); margin-bottom: 0.5rem;">✅ 流程规范</h4>
+            <p class="text-muted">标准化的报修流程，从提交到完成全程可追溯</p>
+        </div>
+        <div>
+            <h4 style="color: var(--primary-color); margin-bottom: 0.5rem;">✅ 数据分析</h4>
+            <p class="text-muted">多维度统计报表，帮助管理者优化资源配置</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

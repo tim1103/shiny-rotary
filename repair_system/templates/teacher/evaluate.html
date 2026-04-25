@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}评价 - 电教设备报修管理系统{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">⭐ 维修服务评价</h2>
+        <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-outline">← 返回列表</a>
+    </div>
+
+    <div style="max-width: 600px; margin: 0 auto;">
+        <!-- 报修单信息 -->
+        <div style="background: #f8f9fa; padding: 1rem; border-radius: 4px; margin-bottom: 1.5rem;">
+            <p><strong>报修单号：</strong>{{ order.order_no }}</p>
+            <p><strong>设备名称：</strong>{{ order.equipment_name }}</p>
+            <p><strong>维修人员：</strong>{{ order.repairman_name or '-' }}</p>
+            <p><strong>维修结果：</strong>{{ order.repair_result or '-' }}</p>
+        </div>
+
+        <form method="POST" data-validate>
+            <div class="form-group">
+                <label class="form-label">评分 *</label>
+                <div class="rating-stars" style="display: flex; gap: 0.5rem; font-size: 2.5rem;">
+                    <input type="hidden" name="rating" required>
+                    <span class="star" data-rating="1" style="cursor: pointer; color: #e0e0e0;">★</span>
+                    <span class="star" data-rating="2" style="cursor: pointer; color: #e0e0e0;">★</span>
+                    <span class="star" data-rating="3" style="cursor: pointer; color: #e0e0e0;">★</span>
+                    <span class="star" data-rating="4" style="cursor: pointer; color: #e0e0e0;">★</span>
+                    <span class="star" data-rating="5" style="cursor: pointer; color: #e0e0e0;">★</span>
+                </div>
+                <small class="text-muted">请根据您的满意度进行评分</small>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="comment">评价内容</label>
+                <textarea id="comment" name="comment" class="form-control" rows="4" 
+                          placeholder="请分享您对本次维修服务的感受和建议（选填）"></textarea>
+            </div>
+
+            <div class="d-flex gap-2 mt-2">
+                <button type="submit" class="btn btn-primary">提交评价</button>
+                <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-outline" style="border-color: var(--border-color); color: var(--text-primary);">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.rating-stars .star {
+    transition: all 0.2s ease;
+}
+
+.rating-stars .star.active,
+.rating-stars .star.hover {
+    color: #ffc107 !important;
+    transform: scale(1.1);
+}
+</style>
+{% endblock %}

@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}报修详情 - 电教设备报修管理系统{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">📋 报修单详情</h2>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-outline">← 返回列表</a>
+            {% if order.status in ['completed', 'unfixable'] and not order.is_evaluated %}
+            <a href="{{ url_for('evaluate_order', order_id=order.id) }}" class="btn btn-success">评价</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+        <!-- 左侧：基本信息 -->
+        <div>
+            <h4 style="color: var(--primary-color); margin-bottom: 1rem; border-bottom: 2px solid var(--primary-color); padding-bottom: 0.5rem;">基本信息</h4>
+            
+            <div class="form-group">
+                <label class="form-label text-muted">报修单号</label>
+                <p><strong>{{ order.order_no }}</strong></p>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label text-muted">状态</label>
+                <p>
+                    <span class="badge badge-{{ order.status }}">
+                        {{ '待处理' if order.status == 'pending' else '维修中' if order.status == 'processing' else '已完成' if order.status == 'completed' else '无法修复' }}
+                    </span>
+                </p>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label text-muted">优先级</label>
+                <p>
+                    <span class="badge badge-{{ order.priority }}">
+                        {{ '低' if order.priority == 'low' else '普通' if order.priority == 'normal' else '高' if order.priority == 'high' else '紧急' }}
+                    </span>
+                </p>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label text-muted">设备名称</label>
+                <p>{{ order.equipment_name }}</p>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label text-muted">故障位置</label>
+                <p>{{ order.location }}</p>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label text-muted">故障类型</label>
+                <p>{{ order.fault_type or '-' }}</p>
+            </div>
+        </div>
+
+        <!-- 右侧：联系信息和时间 -->
+        <div>
+            <h4 style="color: var(--primary-color); margin-bottom: 1rem; border-bottom: 2px solid var(--primary-color); padding-bottom: 0.5rem;">联系信息</h4>
+            
+            <div class="form-group">
+                <label class="form-label text-muted">报修人</label>
+                <p>{{ order.reporter_name }}</p>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label text-muted">联系人</label>
+                <p>{{ order.contact_person }}</p>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label text-muted">联系电话</label>
+                <p>{{ order.contact_phone or '-' }}</p>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label text-muted">维修人员</label>
+                <p>{{ order.repairman_name or '尚未分配' }}</p>
+            </div>
+            
+            <h4 style="color: var(--primary-color); margin: 1.5rem 0 1rem; border-bottom: 2px solid var(--primary-color); padding-bottom: 0.5rem;">时间节点</h4>
+            
+            <div class="form-group">
+                <label class="form-label text-muted">报修时间</label>
+                <p>{{ order.report_time.strftime('%Y-%m-%d %H:%M:%S') if order.report_time else '-' }}</p>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label text-muted">接单时间</label>
+                <p>{{ order.accept_time.strftime('%Y-%m-%d %H:%M:%S') if order.accept_time else '-' }}</p>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label text-muted">完成时间</label>
+                <p>{{ order.complete_time.strftime('%Y-%m-%d %H:%M:%S') if order.complete_time else '-' }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 故障描述 -->
+    <div class="mt-2">
+        <h4 style="color: var(--primary-color); margin-bottom: 1rem; border-bottom: 2px solid var(--primary-color); padding-bottom: 0.5rem;">故障描述</h4>
+        <div style="background: #f8f9fa; padding: 1rem; border-radius: 4px; white-space: pre-wrap;">{{ order.fault_description }}</div>
+    </div>
+
+    <!-- 照片 -->
+    {% if order.photos %}
+    <div class="mt-2">
+        <h4 style="color: var(--primary-color); margin-bottom: 1rem; border-bottom: 2px solid var(--primary-color); padding-bottom: 0.5rem;">现场照片</h4>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            {% for photo in order.photos %}
+            <img src="{{ url_for('static', filename='uploads/' + photo) }}" alt="故障照片" 
+                 style="max-width: 200px; max-height: 200px; border-radius: 4px; border: 1px solid var(--border-color); cursor: pointer;"
+                 onclick="window.open(this.src)">
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 维修信息（如果有） -->
+    {% if order.repair_result or order.repair_notes %}
+    <div class="mt-2">
+        <h4 style="color: var(--primary-color); margin-bottom: 1rem; border-bottom: 2px solid var(--primary-color); padding-bottom: 0.5rem;">维修信息</h4>
+        
+        {% if order.repair_result %}
+        <div class="form-group">
+            <label class="form-label text-muted">维修结果</label>
+            <p>{{ order.repair_result }}</p>
+        </div>
+        {% endif %}
+        
+        {% if order.repair_notes %}
+        <div class="form-group">
+            <label class="form-label text-muted">维修备注</label>
+            <p>{{ order.repair_notes }}</p>
+        </div>
+        {% endif %}
+        
+        {% if order.parts_used %}
+        <div class="form-group">
+            <label class="form-label text-muted">使用配件</label>
+            <p>{{ order.parts_used }}</p>
+        </div>
+        {% endif %}
+        
+        {% if order.cost %}
+        <div class="form-group">
+            <label class="form-label text-muted">维修费用</label>
+            <p>¥{{ "%.2f"|format(order.cost) }}</p>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- 评价信息（如果有） -->
+    {% if order.evaluation %}
+    <div class="mt-2">
+        <h4 style="color: var(--primary-color); margin-bottom: 1rem; border-bottom: 2px solid var(--primary-color); padding-bottom: 0.5rem;">评价信息</h4>
+        <div class="form-group">
+            <label class="form-label text-muted">评分</label>
+            <p>
+                {% for i in range(5) %}
+                    <span style="font-size: 1.5rem; color: {% if i < order.evaluation.rating %}#ffc107{% else %}#e0e0e0{% endif %};">★</span>
+                {% endfor %}
+            </p>
+        </div>
+        {% if order.evaluation.comment %}
+        <div class="form-group">
+            <label class="form-label text-muted">评价内容</label>
+            <p>{{ order.evaluation.comment }}</p>
+        </div>
+        {% endif %}
+        <div class="form-group">
+            <label class="form-label text-muted">评价时间</label>
+            <p>{{ order.evaluation.created_at.strftime('%Y-%m-%d %H:%M:%S') if order.evaluation.created_at else '-' }}</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

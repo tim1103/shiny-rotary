@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}管理后台 - 电教设备报修管理系统{% endblock %}
+
+{% block content %}
+<div class="card-header">
+    <h2 class="card-title">📊 管理后台</h2>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('admin_orders') }}" class="btn btn-primary">📋 报修单管理</a>
+        <a href="{{ url_for('admin_equipments') }}" class="btn btn-primary">🖥️ 设备台账</a>
+        <a href="{{ url_for('admin_users') }}" class="btn btn-primary">👥 用户管理</a>
+        <a href="{{ url_for('admin_logs') }}" class="btn btn-primary">📝 操作日志</a>
+        <a href="{{ url_for('export_orders') }}" class="btn btn-success">📥 导出数据</a>
+    </div>
+</div>
+
+<!-- 统计卡片 -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.total_orders }}</div>
+        <div class="stat-label">总报修数</div>
+    </div>
+    <div class="stat-card warning">
+        <div class="stat-number">{{ stats.pending_orders }}</div>
+        <div class="stat-label">待处理</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.processing_orders }}</div>
+        <div class="stat-label">维修中</div>
+    </div>
+    <div class="stat-card success">
+        <div class="stat-number">{{ stats.completed_orders }}</div>
+        <div class="stat-label">已完成</div>
+    </div>
+    <div class="stat-card danger">
+        <div class="stat-number">{{ stats.unfixable_orders }}</div>
+        <div class="stat-label">无法修复</div>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, var(--secondary-color), #78909c);">
+        <div class="stat-number">{{ stats.total_equipment }}</div>
+        <div class="stat-label">设备总数</div>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, var(--secondary-color), #78909c);">
+        <div class="stat-number">{{ stats.total_users }}</div>
+        <div class="stat-label">用户总数</div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem;">
+    <!-- 最近报修单 -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">最近报修记录</h3>
+            <a href="{{ url_for('admin_orders') }}" class="btn btn-sm btn-outline">查看全部</a>
+        </div>
+        {% if recent_orders %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>单号</th>
+                        <th>设备</th>
+                        <th>状态</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recent_orders[:5] %}
+                    <tr>
+                        <td>{{ order.order_no[-10:] }}</td>
+                        <td>{{ order.equipment_name[:15] }}...</td>
+                        <td>
+                            <span class="badge badge-{{ order.status }}">
+                                {{ '待处理' if order.status == 'pending' else '维修中' if order.status == 'processing' else '已完成' if order.status == 'completed' else '无法修复' }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-center text-muted">暂无数据</p>
+        {% endif %}
+    </div>
+
+    <!-- 故障类型统计 -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">故障类型分布</h3>
+        </div>
+        {% if fault_types %}
+        <div style="padding: 1rem;">
+            {% for fault_type, count in fault_types %}
+            <div style="margin-bottom: 0.75rem;">
+                <div class="d-flex justify-between" style="margin-bottom: 0.25rem;">
+                    <span>{{ fault_type or '未分类' }}</span>
+                    <span>{{ count }} 次</span>
+                </div>
+                <div style="background: #e0e0e0; height: 8px; border-radius: 4px; overflow: hidden;">
+                    <div style="background: var(--primary-color); height: 100%; width: {{ (count / recent_orders|length * 100) if recent_orders else 0 }}%;"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-center text-muted">暂无数据</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

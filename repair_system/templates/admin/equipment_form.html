@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}{{ '编辑' if equipment else '添加' }}设备 - 电教设备报修管理系统{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">{{ '✏️ 编辑设备' if equipment else '➕ 添加设备' }}</h2>
+        <a href="{{ url_for('admin_equipments') }}" class="btn btn-outline">← 返回列表</a>
+    </div>
+
+    <form method="POST" data-validate>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+            <div>
+                <div class="form-group">
+                    <label class="form-label" for="equipment_name">设备名称 *</label>
+                    <input type="text" id="equipment_name" name="equipment_name" class="form-control" 
+                           value="{{ equipment.equipment_name if equipment else '' }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="equipment_type">设备类型</label>
+                    <select id="equipment_type" name="equipment_type" class="form-control">
+                        <option value="">请选择</option>
+                        <option value="投影仪" {{ 'selected' if equipment and equipment.equipment_type == '投影仪' }}>投影仪</option>
+                        <option value="电脑" {{ 'selected' if equipment and equipment.equipment_type == '电脑' }}>电脑</option>
+                        <option value="音响" {{ 'selected' if equipment and equipment.equipment_type == '音响' }}>音响</option>
+                        <option value="空调" {{ 'selected' if equipment and equipment.equipment_type == '空调' }}>空调</option>
+                        <option value="电视" {{ 'selected' if equipment and equipment.equipment_type == '电视' }}>电视</option>
+                        <option value="网络设备" {{ 'selected' if equipment and equipment.equipment_type == '网络设备' }}>网络设备</option>
+                        <option value="实验设备" {{ 'selected' if equipment and equipment.equipment_type == '实验设备' }}>实验设备</option>
+                        <option value="其他" {{ 'selected' if equipment and equipment.equipment_type == '其他' }}>其他</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="location">位置</label>
+                    <input type="text" id="location" name="location" class="form-control" 
+                           value="{{ equipment.location if equipment else '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="model">型号</label>
+                    <input type="text" id="model" name="model" class="form-control" 
+                           value="{{ equipment.model if equipment else '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="serial_number">序列号</label>
+                    <input type="text" id="serial_number" name="serial_number" class="form-control" 
+                           value="{{ equipment.serial_number if equipment else '' }}">
+                </div>
+            </div>
+
+            <div>
+                <div class="form-group">
+                    <label class="form-label" for="purchase_date">购买日期</label>
+                    <input type="date" id="purchase_date" name="purchase_date" class="form-control" 
+                           value="{{ equipment.purchase_date.strftime('%Y-%m-%d') if equipment and equipment.purchase_date else '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="warranty_period">保修期（月）</label>
+                    <input type="number" id="warranty_period" name="warranty_period" class="form-control" 
+                           value="{{ equipment.warranty_period if equipment and equipment.warranty_period else '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="status">设备状态</label>
+                    <select id="status" name="status" class="form-control">
+                        <option value="normal" {{ 'selected' if not equipment or equipment.status == 'normal' }}>正常</option>
+                        <option value="broken" {{ 'selected' if equipment and equipment.status == 'broken' }}>故障</option>
+                        <option value="repairing" {{ 'selected' if equipment and equipment.status == 'repairing' }}>维修中</option>
+                        <option value="scrapped" {{ 'selected' if equipment and equipment.status == 'scrapped' }}>报废</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="remarks">备注</label>
+                    <textarea id="remarks" name="remarks" class="form-control" rows="4">{{ equipment.remarks if equipment and equipment.remarks else '' }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-2">
+            <button type="submit" class="btn btn-primary">{{ '保存修改' if equipment else '添加设备' }}</button>
+            <a href="{{ url_for('admin_equipments') }}" class="btn btn-outline" style="border-color: var(--border-color); color: var(--text-primary);">取消</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
